@@ -29,13 +29,21 @@ target_include_directories(dmlc_unit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 find_package(GTest 1.14.0)
 if (NOT GTEST_FOUND)
   message(STATUS "GTest not found, downloading GTest.")
+  set(PREV_BUILD_SHARED_LIBS ${BUILD_SHARED_LIBS})
+  set(PREV_CMAKE_POSITION_INDEPENDENT_CODE ${CMAKE_POSITION_INDEPENDENT_CODE})
+  set(BUILD_SHARED_LIBS OFF)
+  set(CMAKE_POSITION_INDEPENDENT_CODE ON)
   include(FetchContent)
   FetchContent_Declare(
     googletest
     URL https://github.com/google/googletest/archive/refs/tags/v1.14.0.tar.gz
+    SYSTEM
+    EXCLUDE_FROM_ALL
   )
   set(gtest_force_shared_crt ${DMLC_FORCE_SHARED_CRT} CACHE BOOL "" FORCE)
   FetchContent_MakeAvailable(googletest)
+  set(BUILD_SHARED_LIBS ${PREV_BUILD_SHARED_LIBS})
+  set(CMAKE_POSITION_INDEPENDENT_CODE ${PREV_CMAKE_POSITION_INDEPENDENT_CODE})
 
   add_library(GTest::gtest ALIAS gtest)
   add_library(GTest::gmock ALIAS gmock)
